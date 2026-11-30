@@ -858,6 +858,8 @@ func (m *Manager) runItem(ctx context.Context, cancel context.CancelFunc, it *It
 		// been sent to the back of the queue with its part file intact —
 		// see deferStalledLocked. Nothing more to record here: the deferral
 		// wrote the item's state itself.
+	case m.deferTimeoutLocked(it, err):
+		// A temporary connection failure waits outside the worker pool.
 	default:
 		it.Status = StatusFailed
 		it.Err = err.Error()
@@ -1121,6 +1123,7 @@ func (m *Manager) enqueueLocked(it *Item) {
 	if it.Status.Terminal() {
 		it.proxyRetries = 0
 		it.routeAttempts = 0
+		it.transferRetries = 0
 	}
 	// Whatever was true of the destination last time is re-established by
 	// the worker, not carried over.

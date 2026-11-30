@@ -11,6 +11,7 @@ import (
 	"io"
 	"maps"
 	"mime"
+	"net"
 	"net/http"
 	"net/url"
 	"os"
@@ -83,6 +84,7 @@ func (m *Manager) transfer(ctx context.Context, it *Item) error {
 	name := SafeName(it.Name)
 	rel := it.Dir
 	expected := it.Size
+	firstAttempt := it.transferRetries
 	approx := it.SizeApprox
 	// The part file is keyed on the job's source — the URL the user
 	// submitted — because the item's own URL is often a signed link that
@@ -166,7 +168,7 @@ func (m *Manager) transfer(ctx context.Context, it *Item) error {
 	// taken; the alternative is giving up a place in a queue this item is
 	// already at the front of.
 	var busyWaits, limitWaits int
-	for attempt := 0; ; attempt++ {
+	for attempt := firstAttempt; ; attempt++ {
 		var (
 			final string
 			err   error
@@ -371,6 +373,11 @@ func (m *Manager) transfer(ctx context.Context, it *Item) error {
 		// buffer whose flush failed, so re-read the resumable disk state.
 		after := m.onDisk(it, part, files)
 		moved := after > before
+		if moved {
+			m.mu.Lock()
+			it.transferRetries = 0
+			m.mu.Unlock()
+		}
 
 		// A stall is handed straight back rather than retried in place.
 		// Retrying here would pin this worker for another StallTimeout
@@ -413,6 +420,11 @@ func (m *Manager) transfer(ctx context.Context, it *Item) error {
 			continue
 		}
 
+		// A timed-out connection has nothing worth holding a worker for.
+		// Resume on a later queue turn, preserving the ordinary retry budget.
+		if ne, ok := errors.AsType[net.Error](err); ok && ne.Timeout() && httpx.RouteID(ctx) == "" {
+			return &transferTimeoutError{err: err, attempt: attempt}
+		}
 		if err := m.retryAnnounced(ctx, attempt, err, func(wait time.Duration) {
 			m.log.Info("retrying download", "item", it.ID, "name", name, "attempt", attempt+1, "wait", wait, "err", err)
 		}); err != nil {

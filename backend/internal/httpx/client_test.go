@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"io"
 	"log/slog"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -803,6 +804,9 @@ func TestStreamingTimeoutCoversHeadersButNotBody(t *testing.T) {
 			if delayHeaders {
 				if !errors.Is(err, errHeaderTimeout) {
 					t.Fatalf("header timeout: %v", err)
+				}
+				if ne, ok := errors.AsType[net.Error](err); !ok || !ne.Timeout() {
+					t.Fatalf("header deadline lost its network-timeout classification: %v", err)
 				}
 				return
 			}

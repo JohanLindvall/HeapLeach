@@ -190,9 +190,12 @@ type Item struct {
 	// resumes serving still fails the item rather than cycling it forever;
 	// reset whenever the item is queued afresh on a user's say-so.
 	stallDefers int
-	speed       float64
-	lastBytes   int64
-	lastSample  time.Time
+	// transferRetries preserves the whole-transfer budget across queued
+	// timeout retries. Host admission waits must not reset it.
+	transferRetries int
+	speed           float64
+	lastBytes       int64
+	lastSample      time.Time
 	// lastExtraBytes is extraBytes when lastBytes was taken.
 	lastExtraBytes int64
 	startedAt      time.Time

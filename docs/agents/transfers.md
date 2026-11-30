@@ -10,6 +10,18 @@ answers to (`hostgate.go`, `hostlimit.go`), all in
 
 ## Retries and stalls
 
+**A connection timeout waits in the queue** (`timeout.go`). After the HTTP
+request exhausts its retries, an unproductive direct transfer yields its
+worker and host slot and retries after the ordinary transfer backoff. The
+item carries the whole-transfer attempt count across queue turns and host
+admission waits, so repeated timeouts cannot reset the budget. A user retry
+resets it; durable progress restores the productive-transfer policy below.
+Cancellation and leased-route recovery take precedence. Streaming header
+deadlines implement `net.Error`, like dial and TLS timeouts, so classification
+does not depend on error text. `timeout_test.go` checks that a healthy file
+finishes during backoff, recovery happens automatically, and a continuing
+outage ends after the configured retries.
+
 **Deferred resolution has its own bounded retries** (`resolveTarget`). A
 request can exhaust the HTTP client's retries while obtaining a download link,
 before any transfer starts or while refreshing a link to resume one. Dial,

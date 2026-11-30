@@ -140,6 +140,11 @@ the time comes. The note's time left is rendered per snapshot
 (`itemNoteLocked`), rounded up to the minute so the row changes once a minute,
 not every frame.
 
+Unproductive direct connection timeouts also wait through `notBefore`, at
+the back of the queue. Their whole-transfer retry count survives internal
+admission waits and is reset by a user retry or durable progress; see
+[transfers.md](transfers.md). Requeueing must not silently renew that budget.
+
 **A file already started goes back to the front after a route failure.** A
 route that failed a file is deferred the same way, and says as little about
 the file. So a file whose part file holds bytes (`startedOnDisk`, statted by

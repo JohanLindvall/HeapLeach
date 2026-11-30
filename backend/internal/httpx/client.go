@@ -141,7 +141,15 @@ func dialer(timeout time.Duration) *net.Dialer {
 	return &net.Dialer{Timeout: timeout, KeepAlive: 30 * time.Second}
 }
 
-var errHeaderTimeout = errors.New("timed out waiting for response headers")
+var errHeaderTimeout = headerTimeoutError{}
+
+// Keep the streaming header deadline recognizable as a network timeout,
+// including to callers deciding whether to defer a transfer for retry.
+type headerTimeoutError struct{}
+
+func (headerTimeoutError) Error() string   { return "timed out waiting for response headers" }
+func (headerTimeoutError) Timeout() bool   { return true }
+func (headerTimeoutError) Temporary() bool { return true }
 
 // do bounds connection setup and response headers without timing out a
 // streaming body. The body owns cancellation after the timer is stopped.

@@ -64,6 +64,10 @@ Two traps:
 
 ## Reading a response
 
+The streaming client's header deadline implements `net.Error` with
+`Timeout()` true. Preserve that classification: transfer scheduling and
+route recovery must recognize it without matching an error string.
+
 `Client.Fetch` is the GET that reads a whole body: the client's defaults with
 the caller's headers over them, `Do`'s retries, and a non-2xx answer returned
 as a `StatusError`. A body over `config.MaxResponseBytes` is an error, never
