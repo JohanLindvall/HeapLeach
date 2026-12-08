@@ -264,7 +264,7 @@ Sites change, so fixture tests alone cannot guarantee current live support.
 | `suvobox` | albums (`/a/<id>`) listing `thumb-item` tiles, and file pages (`/f/<id>`) whose download button is the file's own `/f/<id>?dl=1` link |
 | `svtplay` | videos (`/video/<id>`) and programme pages of SVT Play whose page data names the player API's `videoSvtId`s |
 | `tnaflix` | video pages (`/<category>/<slug>/video<id>`) named TNAFlix whose player lists its renditions as `<source>` elements |
-| `turbo` | video pages (`/embed/<id>`, `/d/<id>`, `/v/<id>`) whose player or download page calls the `/api/sign?v=` signing endpoint, or that frame that player |
+| `turbo` | video pages (`/embed/<id>`, `/d/<id>`, `/v/<id>`) whose player or download page calls the `/api/sign?v=` signing endpoint, or that frame that player; albums (`/a/<id>`) with an embedded `ALBUM_ENC_ID` and `FILES` list |
 | `txxx` | embedded video players (`/embed/<id>/`) with the TXXX constants and embed script |
 | `vidmoly` | watch pages (`/w/<code>`, `/v/<code>`) of the VidMoly app naming the file's player, and players (`/embed-<code>.html`) whose JWPlayer source list names VidMoly; aliases, and a bare `/<code>` an alias turned away, are validated against the canonical player |
 | `vids.st` | videos (`/v/<id>`, `/e/<id>`) whose page carries the player's `playerConfig` with its `videoUrl` |
